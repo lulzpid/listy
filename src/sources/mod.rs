@@ -1,5 +1,6 @@
 use crate::term::{RawTerm, SourceId};
 
+pub mod assetnote;
 pub mod rss;
 
 #[async_trait::async_trait]

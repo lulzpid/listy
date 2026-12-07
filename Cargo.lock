@@ -808,6 +808,7 @@ dependencies = [
  "chrono",
  "feed-rs",
  "futures",
+ "regex",
  "serde",
  "serde_json",
  "tokio",
