@@ -1,0 +1,5 @@
+/target
+/.superpowers/
+.listy-state.json
+.listy-cache/
+wordlist.txt
