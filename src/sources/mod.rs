@@ -1,5 +1,7 @@
 use crate::term::{RawTerm, SourceId};
 
+pub mod rss;
+
 #[async_trait::async_trait]
 pub trait Source: Send + Sync {
     fn id(&self) -> SourceId;
