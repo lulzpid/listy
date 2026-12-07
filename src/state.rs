@@ -25,7 +25,9 @@ impl State {
 
     pub fn save(&self, path: &Path) -> anyhow::Result<()> {
         let text = serde_json::to_string_pretty(self)?;
-        std::fs::write(path, text)?;
+        let tmp = path.with_extension("listytmp");
+        std::fs::write(&tmp, text)?;
+        std::fs::rename(&tmp, path)?;
         Ok(())
     }
 
@@ -118,5 +120,24 @@ mod tests {
         s.merge("Login", t0);
         s.merge("login", t0);
         assert_eq!(s.ranked(), vec!["login"]);
+    }
+
+    #[test]
+    fn load_rejects_corrupt_file_instead_of_defaulting() {
+        let p = std::env::temp_dir().join(format!("listy-state-corrupt-{}.json", std::process::id()));
+        std::fs::write(&p, "{ this is not valid json").unwrap();
+        assert!(State::load(&p).is_err());
+        let _ = std::fs::remove_file(&p);
+    }
+
+    #[test]
+    fn save_is_atomic_and_roundtrips() {
+        let p = std::env::temp_dir().join(format!("listy-state-rt-{}.json", std::process::id()));
+        let mut s = State::default();
+        s.merge("api", Utc::now());
+        s.save(&p).unwrap();
+        let loaded = State::load(&p).unwrap();
+        assert_eq!(loaded.get("api").hits, 1);
+        let _ = std::fs::remove_file(&p);
     }
 }

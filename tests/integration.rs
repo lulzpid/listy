@@ -1,6 +1,6 @@
 use listy::config::Config;
-use listy::pipeline::{parse_every, run_hook, run_once};
-use std::time::Duration;
+use listy::pipeline::{parse_every, run_hook, run_hook_timeout, run_once};
+use std::time::{Duration, Instant};
 
 #[tokio::test]
 async fn run_once_writes_ranked_wordlist() {
@@ -32,4 +32,12 @@ fn watch_duration_parses_humantime() {
 #[test]
 fn hook_nonzero_exit_is_err_but_caught_by_watch() {
     assert!(run_hook("exit 1").is_err());
+}
+
+#[test]
+fn hook_times_out_and_is_killed_fast() {
+    let start = Instant::now();
+    let res = run_hook_timeout("sleep 10", Duration::from_millis(200));
+    assert!(res.is_err(), "a hook past its limit must error");
+    assert!(start.elapsed() < Duration::from_secs(3), "must kill, not wait out the sleep");
 }

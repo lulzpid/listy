@@ -1,0 +1,31 @@
+[output]
+path = "wordlist.txt"
+
+[state]
+retain_days = 30
+path = ".listy-state.json"
+
+[tokenize]
+min_len = 3
+keep_case = false
+
+[rss]
+enabled = true
+feeds = [
+    "https://feeds.bbci.co.uk/news/rss.xml",
+    "https://hnrss.org/frontpage",
+    "https://feeds.arstechnica.com/arstechnica/index",
+]
+
+[assetnote]
+enabled = true
+lists = [
+    "httparchive_parameters_top_1m",
+    "httparchive_directories_1m",
+]
+max_bytes = 52428800
+cache_dir = ".listy-cache"
+
+[x_trends]
+enabled = true
+locations = ["united-states", "worldwide"]

@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 pub fn compose(
@@ -6,28 +6,47 @@ pub fn compose(
     base_layers: &[Vec<String>],
     keep_case_extra: &[String],
 ) -> Vec<String> {
+    let mut extras_by_lower: HashMap<String, Vec<String>> = HashMap::new();
+    for e in keep_case_extra {
+        extras_by_lower.entry(e.to_lowercase()).or_default().push(e.clone());
+    }
+
     let mut out: Vec<String> = Vec::new();
     let mut seen_lower: HashSet<String> = HashSet::new();
+    let mut emitted: HashSet<String> = HashSet::new();
 
-    let mut push_folded = |s: &str, out: &mut Vec<String>| {
-        let key = s.to_lowercase();
-        if seen_lower.insert(key) {
+    let mut push = |s: &str, out: &mut Vec<String>| {
+        if emitted.insert(s.to_string()) {
             out.push(s.to_string());
         }
     };
 
     for s in ranked_dynamic {
-        push_folded(s, &mut out);
-    }
-    for layer in base_layers {
-        for s in layer {
-            push_folded(s, &mut out);
+        let lower = s.to_lowercase();
+        if seen_lower.insert(lower.clone()) {
+            push(s, &mut out);
+            if let Some(vars) = extras_by_lower.get(&lower) {
+                for v in vars {
+                    push(v, &mut out);
+                }
+            }
         }
     }
 
-    for s in keep_case_extra {
-        if !out.iter().any(|existing| existing == s) {
-            out.push(s.clone());
+    for (lower, vars) in &extras_by_lower {
+        if !seen_lower.contains(lower) {
+            for v in vars {
+                push(v, &mut out);
+            }
+        }
+    }
+
+    for layer in base_layers {
+        for s in layer {
+            let lower = s.to_lowercase();
+            if seen_lower.insert(lower) {
+                push(s, &mut out);
+            }
         }
     }
 
@@ -71,6 +90,16 @@ mod tests {
     fn keep_case_extra_survives_case_insensitive_dedup() {
         let out = compose(&["login".to_string()], &[], &["Login".to_string()]);
         assert_eq!(out, vec!["login", "Login"]);
+    }
+
+    #[test]
+    fn keep_case_variant_sits_in_ranked_region_above_base() {
+        let out = compose(
+            &["login".to_string()],
+            &[vec!["admin".to_string()]],
+            &["Login".to_string()],
+        );
+        assert_eq!(out, vec!["login", "Login", "admin"]);
     }
 
     #[test]

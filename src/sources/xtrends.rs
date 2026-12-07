@@ -36,19 +36,27 @@ pub struct XTrendsSource {
 impl XTrendsSource {
     async fn fetch_location(&self, client: &wreq::Client, loc: &str) -> Vec<String> {
         let gdt = format!("https://getdaytrends.com/{loc}/");
-        if let Ok(resp) = client.get(&gdt).send().await {
-            if let Ok(text) = resp.text().await {
-                let names = parse_getdaytrends(&text);
-                if !names.is_empty() {
-                    return names;
+        match client.get(&gdt).send().await.map(|r| r.text()) {
+            Ok(fut) => match fut.await {
+                Ok(text) => {
+                    let names = parse_getdaytrends(&text);
+                    if !names.is_empty() {
+                        return names;
+                    }
+                    tracing::warn!(location = %loc, "getdaytrends returned no trends; trying trends24");
                 }
-            }
+                Err(e) => tracing::warn!(location = %loc, error = %e, "getdaytrends read failed; trying trends24"),
+            },
+            Err(e) => tracing::warn!(location = %loc, error = %e, "getdaytrends fetch failed; trying trends24"),
         }
+
         let t24 = format!("https://trends24.in/{loc}/");
-        if let Ok(resp) = client.get(&t24).send().await {
-            if let Ok(text) = resp.text().await {
-                return parse_trends24(&text);
-            }
+        match client.get(&t24).send().await {
+            Ok(resp) => match resp.text().await {
+                Ok(text) => return parse_trends24(&text),
+                Err(e) => tracing::warn!(location = %loc, error = %e, "trends24 read failed"),
+            },
+            Err(e) => tracing::warn!(location = %loc, error = %e, "trends24 fetch failed"),
         }
         Vec::new()
     }
