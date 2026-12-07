@@ -1,6 +1,15 @@
 use crate::config::TokenizeCfg;
 use std::collections::HashSet;
 
+const STOPWORDS: &[&str] = &[
+    "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "is", "are", "was", "were",
+    "with", "at", "by", "from", "as", "it", "its", "that", "this", "be", "has", "have",
+];
+
+pub fn default_stopwords() -> HashSet<String> {
+    STOPWORDS.iter().map(|s| s.to_string()).collect()
+}
+
 fn clean(input: &str) -> String {
     input
         .chars()

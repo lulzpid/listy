@@ -31,7 +31,11 @@ pub struct RssSource {
 
 impl RssSource {
     async fn fetch_one(&self, client: &wreq::Client, url: &str) -> anyhow::Result<Vec<RawTerm>> {
-        let bytes = client.get(url).send().await?.bytes().await?;
+        let bytes: Vec<u8> = if let Some(path) = url.strip_prefix("file://") {
+            std::fs::read(path)?
+        } else {
+            client.get(url).send().await?.bytes().await?.to_vec()
+        };
         let items = parse_feed(&bytes)?;
         Ok(items
             .into_iter()

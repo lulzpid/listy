@@ -7,8 +7,10 @@ edition = "2024"
 anyhow = "1.0.105"
 async-trait = "0.1.92"
 chrono = { version = "0.4.45", features = ["serde"] }
+clap = { version = "4.6.10", features = ["derive"] }
 feed-rs = "3.1.0"
 futures = "0.3.34"
+humantime = "2.4.0"
 regex = "1.13.2"
 scraper = "0.29.0"
 serde = { version = "1.0.229", features = ["derive"] }
@@ -16,5 +18,6 @@ serde_json = "1.0.157"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "process"] }
 toml = "1.2.3"
 tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 wreq = "0.16.5"
 wreq-util = "0.2.1"
