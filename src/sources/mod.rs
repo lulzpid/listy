@@ -2,6 +2,7 @@ use crate::term::{RawTerm, SourceId};
 
 pub mod assetnote;
 pub mod rss;
+pub mod xtrends;
 
 #[async_trait::async_trait]
 pub trait Source: Send + Sync {
