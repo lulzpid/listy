@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+mod compose;
 mod config;
 mod http;
 mod sources;
