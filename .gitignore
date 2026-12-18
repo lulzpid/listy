@@ -3,3 +3,6 @@
 .listy-state.json
 .listy-cache/
 wordlist.txt
+
+# local design notes / superpowers docs
+docs/
